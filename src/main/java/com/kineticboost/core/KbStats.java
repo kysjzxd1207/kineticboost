@@ -7,18 +7,16 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class KbStats {
 
-	/** Recalculation requests that were dropped because the network was already queued. */
+	/** Recalculation requests that were merged into an already queued network. */
 	public static final AtomicLong DEFERRED_CALLS = new AtomicLong();
 	/** Number of tick-end flush runs that actually had work to do. */
 	public static final AtomicLong FLUSH_BATCHES = new AtomicLong();
 	/** Number of network recalculations performed by those flushes. */
 	public static final AtomicLong FLUSHED_NETWORKS = new AtomicLong();
-	/** Full-network syncs skipped because the values were already delivered. */
-	public static final AtomicLong SKIPPED_SYNCS = new AtomicLong();
-	/** Member writes saved by those skipped syncs. */
-	public static final AtomicLong SKIPPED_MEMBER_SYNCS = new AtomicLong();
-	/** Exceptions thrown while flushing; logged, never rethrown into the game loop. */
+	/** Recalculations that threw; that network keeps its previous values. */
 	public static final AtomicLong FLUSH_FAILURES = new AtomicLong();
+	/** Unexpected errors inside the guard; after the first one coalescing is off. */
+	public static final AtomicLong ERRORS = new AtomicLong();
 
 	private KbStats() {
 	}
@@ -27,8 +25,7 @@ public final class KbStats {
 		DEFERRED_CALLS.set(0L);
 		FLUSH_BATCHES.set(0L);
 		FLUSHED_NETWORKS.set(0L);
-		SKIPPED_SYNCS.set(0L);
-		SKIPPED_MEMBER_SYNCS.set(0L);
 		FLUSH_FAILURES.set(0L);
+		ERRORS.set(0L);
 	}
 }

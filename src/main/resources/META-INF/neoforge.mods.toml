@@ -4,18 +4,19 @@ license="MIT"
 
 [[mods]]
 modId="kineticboost"
-version="1.0.0"
+version="1.0.1"
 displayName="Create: Kinetic Boost"
 authors="KineticBoost"
 description='''
 动力学网络底层优化 / Kinetic network architecture optimizations for Create.
 
-针对 Create 动力学系统的架构级开销做定点优化：
- - 同一 tick 内对同一 KineticNetwork 的重复全量重算合并为一次；
- - 已同步过的应力/产能组合不再向全网成员重复下发；
- - 大网络的重算延后到服务端 tick 末统一结算。
+Create 6 的 KineticBlockEntity 每个方块各自持有 networkDirty 标记，而
+updateNetwork() 每次都会重扫整个网络。同一个 tick 内有 n 个成员置脏时，
+一个 tick 就要做 n 次 O(n) 全量重算（O(n²)）。本模组把同一 tick 内的重复
+请求合并为每个网络一次结算，退回 O(n)。
 
-Create 未安装时本模组不生效、也不会报错。
+不覆盖任何方法、不替换任何字段；注入失败或出现异常时自动退回
+Create 原始逻辑，不会影响存档。
 '''
 
 [[mixins]]
@@ -35,10 +36,11 @@ versionRange="[1.21.1,1.22)"
 ordering="NONE"
 side="BOTH"
 
-# Create is optional: without it the mixins are skipped and the mod stays inert.
+# Required on purpose: without Create the mod has nothing to optimize, and a hard
+# dependency lets FML refuse cleanly instead of letting a mixin target go missing.
 [[dependencies.kineticboost]]
 modId="create"
-type="optional"
+type="required"
 versionRange="[6.0.0,)"
 ordering="AFTER"
 side="BOTH"

@@ -3,8 +3,6 @@
   "kineticboost.configuration.enableNetworkCoalescing.tooltip": "同一 tick 内对同一个动力学网络的重复全量重算，合并为一次结算。",
   "kineticboost.configuration.coalesceThreshold": "合并阈值（成员数）",
   "kineticboost.configuration.coalesceThreshold.tooltip": "只有成员数达到该值的网络才会被合并重算，小网络完全保持 Create 原行为。0 = 全部合并。",
-  "kineticboost.configuration.enableSyncDedup": "跳过重复全网同步",
-  "kineticboost.configuration.enableSyncDedup.tooltip": "当应力、产能、成员数都没有变化时，跳过向全网成员重复下发。",
   "kineticboost.configuration.logFlushes": "输出结算日志",
   "kineticboost.configuration.logFlushes.tooltip": "每次结算输出一行日志，调试用，日志量较大。"
 }

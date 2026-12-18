@@ -5,21 +5,19 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.kineticboost.KbLog;
-
 /**
  * Per-tick queue of kinetic networks whose recalculation was coalesced.
  *
- * <p>Why this exists: in Create 6, {@code KineticBlockEntity.tick()} calls
- * {@code KineticNetwork.updateNetwork()} on every block entity that still has its
- * {@code networkDirty} flag set. Each of those calls walks the <em>whole</em>
- * network, so a network of n blocks where n blocks are dirty costs O(n^2) per
- * tick. Collapsing the requests to one recalculation per network per tick makes
- * that O(n).
+ * <p>Why this exists: {@code KineticBlockEntity.tick()} drains its own
+ * {@code networkDirty} flag by calling {@code network.updateNetwork()}, and every
+ * such call rescans the whole network. When many members of one network are dirty
+ * in the same tick (world load, schematic paste, contraption assembly, redstone
+ * toggling a row of machines) the same network is fully rescanned once per dirty
+ * member, i.e. O(n^2) per tick. Collapsing those requests to one recalculation per
+ * network makes it O(n).
  *
- * <p>The queue is drained at the end of every server tick, so the oldest possible
- * staleness of a stress value is one tick, which is exactly the granularity
- * Create itself works at.
+ * <p>The queue is cleared at the end of every server tick, so it never holds a
+ * network across ticks and cannot leak.
  */
 public final class KbDeferral {
 
@@ -27,10 +25,9 @@ public final class KbDeferral {
 
 	/**
 	 * Guards re-entry: while a deferred recalculation is running, the injected
-	 * guard must let every nested {@code updateNetwork/updateStress/updateCapacity}
-	 * call through.
+	 * guard must let the call through instead of queueing it again.
 	 */
-	private static volatile boolean bypassing = false;
+	private static volatile boolean bypassing;
 
 	private KbDeferral() {
 	}
@@ -45,19 +42,27 @@ public final class KbDeferral {
 		}
 	}
 
-	public static void defer(Object network) {
+	/**
+	 * @return true when the network was queued (so the caller must cancel the
+	 *         original method), false when it was already queued or the queue is
+	 *         full
+	 */
+	public static boolean defer(Object network) {
 		if (network == null)
-			return;
+			return false;
 		synchronized (PENDING) {
+			if (PENDING.containsKey(network))
+				return true;
 			PENDING.put(network, Boolean.TRUE);
 		}
 		KbStats.DEFERRED_CALLS.incrementAndGet();
+		return true;
 	}
 
 	/**
 	 * Runs every queued recalculation and clears the queue.
 	 *
-	 * @return how many networks were flushed
+	 * @return how many networks were recalculated
 	 */
 	public static int flushAll() {
 		List<Object> snapshot;
@@ -73,17 +78,8 @@ public final class KbDeferral {
 		int flushed = 0;
 		try {
 			for (int i = 0; i < snapshot.size(); i++) {
-				Object network = snapshot.get(i);
-				if (!(network instanceof KbNetworkDuck))
-					continue;
-				try {
-					((KbNetworkDuck) network).kb$flushNow();
+				if (KbHooks.flush(snapshot.get(i)))
 					flushed++;
-				} catch (Throwable t) {
-					KbStats.FLUSH_FAILURES.incrementAndGet();
-					KbLog.LOGGER.error("KineticBoost: deferred kinetic network recalculation failed, "
-							+ "dropping this update", t);
-				}
 			}
 		} finally {
 			bypassing = previous;

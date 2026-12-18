@@ -42,13 +42,15 @@ jobs:
 
       - name: Publish release
         if: success() && github.ref == 'refs/heads/main'
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete v1.0.0 --yes --cleanup-tag || true
-          gh release create v1.0.0 build/libs/*.jar \
-            --title "Create: Kinetic Boost 1.0.0" \
-            --notes "Automated build - Minecraft 1.21.1 / NeoForge 21.1.x / Create 6.0.x"
+          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2 | tr -d ' \r')
+          gh release view "v$VERSION" >/dev/null 2>&1 \
+            || gh release create "v$VERSION" --title "Create: Kinetic Boost $VERSION" \
+                 --notes "Automated build - Minecraft 1.21.1 / NeoForge 21.1.x / Create 6.0.x"
+          gh release upload "v$VERSION" build/libs/*.jar --clobber
 
       - name: Capture build log on failure
         if: failure()

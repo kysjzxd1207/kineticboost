@@ -68,23 +68,20 @@ public class KineticBoost {
 	}
 
 	private static void report(CommandSourceStack source) {
-		boolean active = KbSettings.networkCoalescingEnabled();
 		String text = String.format(
-				"[KineticBoost] 合并重算=%s (阈值 %d) | 同步去重=%s\n"
+				"[KineticBoost] 合并重算=%s (阈值 %d)\n"
 						+ "  本 tick 待结算网络: %d\n"
 						+ "  已合并的重算请求: %d\n"
 						+ "  结算批次: %d 次 / 实算网络: %d 个\n"
-						+ "  跳过的重复全网同步: %d 次 (省下 %d 次成员写入)\n"
-						+ "  结算异常: %d",
-				active ? "开" : "关", Integer.valueOf(KbSettings.coalesceThreshold()),
-				KbSettings.syncDedupEnabled() ? "开" : "关",
+						+ "  结算异常: %d | 保护性停用: %d",
+				KbSettings.networkCoalescingEnabled() ? "开" : "关",
+				Integer.valueOf(KbSettings.coalesceThreshold()),
 				Integer.valueOf(KbDeferral.pendingCount()),
 				Long.valueOf(KbStats.DEFERRED_CALLS.get()),
 				Long.valueOf(KbStats.FLUSH_BATCHES.get()),
 				Long.valueOf(KbStats.FLUSHED_NETWORKS.get()),
-				Long.valueOf(KbStats.SKIPPED_SYNCS.get()),
-				Long.valueOf(KbStats.SKIPPED_MEMBER_SYNCS.get()),
-				Long.valueOf(KbStats.FLUSH_FAILURES.get()));
+				Long.valueOf(KbStats.FLUSH_FAILURES.get()),
+				Long.valueOf(KbStats.ERRORS.get()));
 
 		source.sendSuccess(() -> Component.literal(text), false);
 	}

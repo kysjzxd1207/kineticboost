@@ -24,8 +24,6 @@ public final class KbConfig {
 		public final ModConfigSpec.BooleanValue enableNetworkCoalescing;
 		/** Networks smaller than this keep Create's original synchronous behaviour. */
 		public final ModConfigSpec.IntValue coalesceThreshold;
-		/** Skip a full-network sync whose stress/capacity/size were already delivered. */
-		public final ModConfigSpec.BooleanValue enableSyncDedup;
 		/** Log a line whenever a flush batch runs. Debugging aid, very chatty. */
 		public final ModConfigSpec.BooleanValue logFlushes;
 
@@ -45,14 +43,6 @@ public final class KbConfig {
 							"keep Create's original synchronous behaviour. 0 = coalesce everything.",
 							"Range: 0 ~ 200000, default 16")
 					.defineInRange("coalesceThreshold", 16, 0, 200000);
-
-			enableSyncDedup = builder
-					.comment(
-							"当应力/产能/成员数都没有变化时，跳过向全网成员重复下发。",
-							"Skip the full-network member sync when stress, capacity and member",
-							"count are unchanged since the last delivery.",
-							"Default: true")
-					.define("enableSyncDedup", true);
 
 			logFlushes = builder
 					.comment(

@@ -1,10 +1,10 @@
 package com.kineticboost.config;
 
 /**
- * Null-safe, exception-safe reads of the config values that Mixin-injected code
- * needs. Config values can legitimately be unavailable (early class loading,
- * config not yet baked), and a mixin must never throw in that situation, so every
- * accessor falls back to the built-in default.
+ * Exception-safe reads of the config values used by injected code. Config values
+ * can legitimately be unavailable (early class loading, config not yet baked), and
+ * nothing that runs inside a Create method call may throw, so every accessor falls
+ * back to the built-in default.
  */
 public final class KbSettings {
 
@@ -24,14 +24,6 @@ public final class KbSettings {
 			return KbConfig.COMMON.coalesceThreshold.get();
 		} catch (Throwable t) {
 			return 16;
-		}
-	}
-
-	public static boolean syncDedupEnabled() {
-		try {
-			return KbConfig.COMMON.enableSyncDedup.get();
-		} catch (Throwable t) {
-			return true;
 		}
 	}
 
