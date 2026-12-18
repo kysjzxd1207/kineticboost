@@ -1,0 +1,10 @@
+{
+  "kineticboost.configuration.enableNetworkCoalescing": "Coalesce kinetic network recalculations",
+  "kineticboost.configuration.enableNetworkCoalescing.tooltip": "Merge repeated full-network recalculations of the same kinetic network into a single recalculation at the end of the server tick.",
+  "kineticboost.configuration.coalesceThreshold": "Coalescing threshold (members)",
+  "kineticboost.configuration.coalesceThreshold.tooltip": "Networks with at least this many members are coalesced. Smaller networks keep Create's original synchronous behaviour. 0 = coalesce everything.",
+  "kineticboost.configuration.enableSyncDedup": "Skip redundant network syncs",
+  "kineticboost.configuration.enableSyncDedup.tooltip": "Skip the full-network member sync when stress, capacity and member count are unchanged since the last delivery.",
+  "kineticboost.configuration.logFlushes": "Log flush batches",
+  "kineticboost.configuration.logFlushes.tooltip": "Log one line per flush batch. Debug only, very chatty."
+}

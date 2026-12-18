@@ -1,0 +1,44 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="kineticboost"
+version="1.0.0"
+displayName="Create: Kinetic Boost"
+authors="KineticBoost"
+description='''
+动力学网络底层优化 / Kinetic network architecture optimizations for Create.
+
+针对 Create 动力学系统的架构级开销做定点优化：
+ - 同一 tick 内对同一 KineticNetwork 的重复全量重算合并为一次；
+ - 已同步过的应力/产能组合不再向全网成员重复下发；
+ - 大网络的重算延后到服务端 tick 末统一结算。
+
+Create 未安装时本模组不生效、也不会报错。
+'''
+
+[[mixins]]
+config="kineticboost.mixins.json"
+
+[[dependencies.kineticboost]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.kineticboost]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.22)"
+ordering="NONE"
+side="BOTH"
+
+# Create is optional: without it the mixins are skipped and the mod stays inert.
+[[dependencies.kineticboost]]
+modId="create"
+type="optional"
+versionRange="[6.0.0,)"
+ordering="AFTER"
+side="BOTH"
