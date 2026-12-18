@@ -1,0 +1,62 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.91'
+}
+
+version = project.mod_version
+group = project.mod_group_id
+
+base {
+    archivesName = project.mod_id
+}
+
+// Minecraft 1.21.1 ships Java 21, so this mod targets Java 21.
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "${project.mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// This mod compiles against vanilla + NeoForge only. Create is not a compile-time
+// dependency on purpose: every Create class we touch is addressed by name through
+// Mixin, so a Create update can never break the build.
+dependencies {
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+jar {
+    manifest {
+        attributes([
+                'Specification-Title'    : project.mod_id,
+                'Specification-Vendor'   : 'kineticboost',
+                'Specification-Version'  : '1',
+                'Implementation-Title'   : project.mod_name,
+                'Implementation-Version' : project.version
+        ])
+    }
+}
